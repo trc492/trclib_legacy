@@ -22,7 +22,6 @@
 
 package trclib.robotcore;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -515,7 +514,7 @@ public class TrcTaskMgr
 
     private static final List<TaskObject> taskList = new CopyOnWriteArrayList<>();
     private static TrcPeriodicThread<Object> ioThread = null;
-    private static final ArrayList<IoLoopCallbacks> ioLoopCallbackList = new ArrayList<>();
+    private static final List<IoLoopCallbacks> ioLoopCallbackList = new CopyOnWriteArrayList<>();
     private static final HashMap<String, IoLoopCallbacks> ioLoopCallbackMap = new HashMap<>();
 
     /**
