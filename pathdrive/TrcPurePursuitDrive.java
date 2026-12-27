@@ -1295,10 +1295,15 @@ public class TrcPurePursuitDrive
             double currTime = TrcTimer.getCurrentTime();
             boolean timedOut = currTime >= timedOutTime;
 
-            stalled = xPosPidCtrl.isStalled() && (yPosPidCtrl == null || yPosPidCtrl.isStalled()) &&
-                      turnPidCtrl.isStalled();
-            boolean posOnTarget =
-                xPosPidCtrl.isOnTarget(posTolerance) && (yPosPidCtrl == null || yPosPidCtrl.isOnTarget(posTolerance));
+            // Every controller must be checked every time: isStalled and isOnTarget restart their timers when there is
+            // movement.
+            boolean xStalled = xPosPidCtrl.isStalled();
+            boolean yStalled = yPosPidCtrl == null || yPosPidCtrl.isStalled();
+            boolean turnStalled = turnPidCtrl.isStalled();
+            stalled = xStalled && yStalled && turnStalled;
+            boolean xOnTarget = xPosPidCtrl.isOnTarget(posTolerance);
+            boolean yOnTarget = yPosPidCtrl == null || yPosPidCtrl.isOnTarget(posTolerance);
+            boolean posOnTarget = xOnTarget && yOnTarget;
             boolean headingOnTarget = turnPidCtrl.isOnTarget(turnTolerance);
 
             tracer.traceDebug(
