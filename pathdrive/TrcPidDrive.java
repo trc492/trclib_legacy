@@ -1375,7 +1375,8 @@ public class TrcPidDrive
         boolean yOnTarget = yPidCtrl == null || yPidCtrl.isOnTarget(yTolerance);
         boolean turnOnTarget = turnPidCtrl == null || turnPidCtrl.isOnTarget(turnTolerance);
         boolean onTarget = turnOnTarget && (turnOnly || xOnTarget && yOnTarget);
-        // Every controller must be checked every time: isStalled restarts the stall timer when there is movement.
+        // Don't combine these calls with &&: short-circuit evaluation would skip the later ones, and isStalled must be
+        // called every loop to restart its stall timer when there is movement.
         boolean xStalled = xPidCtrl == null || xPidCtrl.isStalled();
         boolean yStalled = yPidCtrl == null || yPidCtrl.isStalled();
         boolean turnStalled = turnPidCtrl == null || turnPidCtrl.isStalled();

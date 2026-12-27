@@ -1295,8 +1295,9 @@ public class TrcPurePursuitDrive
             double currTime = TrcTimer.getCurrentTime();
             boolean timedOut = currTime >= timedOutTime;
 
-            // Every controller must be checked every time: isStalled and isOnTarget restart their timers when there is
-            // movement.
+            // Don't combine these calls with &&: short-circuit evaluation would skip the later ones. isStalled must be
+            // called every loop to restart its stall timer when there is movement, and isOnTarget to restart its
+            // settling timer when the error is outside the tolerance.
             boolean xStalled = xPosPidCtrl.isStalled();
             boolean yStalled = yPosPidCtrl == null || yPosPidCtrl.isStalled();
             boolean turnStalled = turnPidCtrl.isStalled();
