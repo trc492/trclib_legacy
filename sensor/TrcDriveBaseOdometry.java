@@ -56,9 +56,9 @@ public interface TrcDriveBaseOdometry
     void setPosition(TrcPose2D pose);
 
     /**
-     * This method returns the DriveBase velocity.
+     * This method returns the DriveBase velocity in the field frame, the same frame as the DriveBase position.
      *
-     * @return DriveBase velocity.
+     * @return DriveBase velocity in the field frame.
      */
     TrcPose2D getVelocity();
 

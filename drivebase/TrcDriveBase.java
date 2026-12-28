@@ -868,20 +868,33 @@ public abstract class TrcDriveBase implements TrcExclusiveSubsystem
     }   //getFieldPosition
 
     /**
-     * This method returns the robot velocity in reference to the robot frame.
+     * This method returns the robot velocity in the field frame.
      *
-     * @return a copy of the robot velocity relative to the robot frame.
+     * @return a copy of the robot velocity along the field X and Y axes and the turn rate.
      */
-    public TrcPose2D getRobotVelocity()
+    public TrcPose2D getFieldVelocity()
     {
         synchronized (odometry)
         {
             return odometry.velocity.clone();
         }
+    }   //getFieldVelocity
+
+    /**
+     * This method returns the robot velocity in the robot frame.
+     *
+     * @return robot velocity forward (X) and left (Y) and the turn rate.
+     */
+    public TrcPose2D getRobotVelocity()
+    {
+        synchronized (odometry)
+        {
+            return odometry.velocity.rotate(-odometry.position.angle);
+        }
     }   //getRobotVelocity
 
     /**
-     * This method returns the robot acceleration from odometry.
+     * This method returns the robot acceleration in the field frame.
      *
      * @return a copy of the robot acceleration.
      */
@@ -906,8 +919,8 @@ public abstract class TrcDriveBase implements TrcExclusiveSubsystem
         {
             if (positionOnly)
             {
-                // Setting position only, so restore the current robot heading.
-                pose.angle = getHeading();
+                // Setting position only, so keep the current robot heading. Don't change the caller's pose.
+                pose = new TrcPose2D(pose.x, pose.y, getHeading());
             }
             resetOdometry();
             odometry.setPositionAs(pose);
@@ -1005,7 +1018,7 @@ public abstract class TrcDriveBase implements TrcExclusiveSubsystem
         synchronized (odometry)
         {
             return referenceOdometry == null ?
-                    getRobotVelocity() :
+                    getFieldVelocity() :
                     getVelocityRelativeTo(referenceOdometry.velocity, referenceOdometry.position.angle);
         }
     }   //getRelativeVelocity
@@ -2435,7 +2448,7 @@ public abstract class TrcDriveBase implements TrcExclusiveSubsystem
 
             odometry.acceleration.x = (odometry.velocity.x - prevVelocity.x) / deltaTime;
             odometry.acceleration.y = (odometry.velocity.y - prevVelocity.y) / deltaTime;
-            odometry.acceleration.angle = odometry.velocity.angle;
+            odometry.acceleration.angle = (odometry.velocity.angle - prevVelocity.angle) / deltaTime;
 
             if (TrcUtil.magnitude(odometry.velocity.x, odometry.velocity.y) > stallVelThreshold)
             {

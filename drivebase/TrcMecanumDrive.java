@@ -61,7 +61,7 @@ public class TrcMecanumDrive extends TrcSimpleDrive
      */
     public TrcMecanumDrive(TrcMotor flMotor, TrcMotor frMotor, TrcMotor blMotor, TrcMotor brMotor)
     {
-        super(null, frMotor, frMotor, blMotor, brMotor);
+        super(null, flMotor, frMotor, blMotor, brMotor);
     }   //TrcMecanumDrive
 
     /**

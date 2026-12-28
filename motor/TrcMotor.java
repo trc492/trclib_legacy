@@ -2255,6 +2255,23 @@ public abstract class TrcMotor implements TrcMotorController, TrcExclusiveSubsys
     }   //setTaskParams
 
     /**
+     * This method checks if the PID parameters needed for a closed-loop control mode have been set. Without them, the
+     * PID control task would fail on its own thread and stop all the tasks running on it.
+     *
+     * @param controlMode specifies the control mode to be used.
+     */
+    private void checkPidParameters(ControlMode controlMode)
+    {
+        if (controlMode == ControlMode.Velocity && velPidParams == null ||
+            controlMode == ControlMode.Position && posPidParams == null ||
+            controlMode == ControlMode.Current && currentPidParams == null)
+        {
+            throw new IllegalStateException(
+                instanceName + ": " + controlMode + " control needs " + controlMode + " PID parameters to be set.");
+        }
+    }   //checkPidParameters
+
+    /**
      * This method sets the motor value. The value can be power, velocity or current. If the motor is not in the
      * correct control mode, it will stop the motor and set it to the appropriate mode for the value.
      * Optionally, you can specify a delay before running the motor and a duration for which the motor will be
@@ -2275,6 +2292,7 @@ public abstract class TrcMotor implements TrcMotorController, TrcExclusiveSubsys
         tracer.traceDebug(
             instanceName, "owner=%s, controlMode=%s, delay=%f, value=%f, duration=%f, event=%s",
             owner, controlMode, delay, value, duration, completionEvent);
+        checkPidParameters(controlMode);
         if (completionEvent != null)
         {
             completionEvent.clear();
@@ -2587,6 +2605,7 @@ public abstract class TrcMotor implements TrcMotorController, TrcExclusiveSubsys
         tracer.traceDebug(
             instanceName, "owner=%s, delay=%f, pos=%f, holdTarget=%s, powerLimit=%f, event=%s, timeout=%f",
             owner, delay, position, holdTarget, powerLimit, completionEvent, timeout);
+        checkPidParameters(ControlMode.Position);
         if (completionEvent != null)
         {
             completionEvent.clear();
