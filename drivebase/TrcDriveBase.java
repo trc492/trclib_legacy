@@ -1263,16 +1263,16 @@ public abstract class TrcDriveBase implements TrcExclusiveSubsystem
                         = motorsState.currMotorOdometries[i].velocity = 0.0;
                 }
 
-                if (resetHeadingOdometry)
+                if (resetHeadingOdometry && gyro != null)
                 {
-                    if (gyro != null)
-                    {
-                        gyro.resetOdometry(resetHardware);
-                    }
-                    odometry.position.angle = odometry.velocity.angle = 0.0;
+                    gyro.resetOdometry(resetHardware);
                 }
             }
 
+            if (resetHeadingOdometry)
+            {
+                odometry.position.angle = odometry.velocity.angle = 0.0;
+            }
             odometry.position.x = odometry.position.y = 0.0;
             odometry.velocity.x = odometry.velocity.y = 0.0;
         }
