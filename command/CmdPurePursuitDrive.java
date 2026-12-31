@@ -209,9 +209,14 @@ public class CmdPurePursuitDrive extends TrcCommand
         Double drivePowerLimit, Double turnPowerLimit, String path, boolean loadFromResources)
     {
         // Read the file now (typically at init), so start doesn't have to.
+        TrcPose2D[] poses = TrcPose2D.loadPosesFromCsv(path, loadFromResources);
+
+        if (poses.length == 0)
+        {
+            throw new IllegalArgumentException("There is no pose in " + path + "!");
+        }
         setPathParams(
-            timeout, incrementalPath, false, maxVel, maxAccel, maxDecel, drivePowerLimit, turnPowerLimit, null,
-            TrcPose2D.loadPosesFromCsv(path, loadFromResources));
+            timeout, incrementalPath, false, maxVel, maxAccel, maxDecel, drivePowerLimit, turnPowerLimit, null, poses);
     }   //setPath
 
     /**
